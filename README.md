@@ -7,7 +7,7 @@ Proyecto final de **Junior 2** (RAS Javeriana). RTY2 es un robot móvil diferenc
 - Control con **ros2_control** (`diff_drive_controller`)
 - Mapeo con **slam_toolbox** y navegación autónoma con **Nav2**
 
-**Video demo:** _(pegar aquí el enlace al video del robot funcionando)_
+**Video demo:** _https://youtu.be/jW9dRG3-VPk_
 
 ---
 
