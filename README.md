@@ -7,7 +7,7 @@ Proyecto final de **Junior 2** (RAS Javeriana). RTY2 es un robot móvil diferenc
 - Control con **ros2_control** (`diff_drive_controller`)
 - Mapeo con **slam_toolbox** y navegación autónoma con **Nav2**
 
-🎥 **Video demo:** _(pegar aquí el enlace al video del robot funcionando)_
+**Video demo:** _(pegar aquí el enlace al video del robot funcionando)_
 
 ---
 
@@ -81,7 +81,7 @@ sudo apt-get update
 sudo apt-get install gz-harmonic ros-humble-ros-gzharmonic
 ```
 
-⚠️ No instalar `ros-humble-ros-gz` (es la versión para Fortress y choca con `ros-humble-ros-gzharmonic`).
+No instalar `ros-humble-ros-gz` (es la versión para Fortress y choca con `ros-humble-ros-gzharmonic`).
 
 ### 2. Paquetes de ROS 2
 
@@ -215,4 +215,4 @@ En RViz:
 
 ## Equipo
 
-_(nombres de los integrantes)_
+_David Santiago Meneses Quintana - Dylan Felipe Granados Berdugo_
