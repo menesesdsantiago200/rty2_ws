@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- Chasis del RTY2 (pieza_base_robot_1 del CAD).
+     base_footprint: proyeccion del robot en el piso (lo usan odometria y Nav2).
+     base_link: centro del eje trasero (entre las dos ruedas motrices). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rty2_base" params="mass wheel_radius">
+
+    <link name="base_footprint"/>
+
+    <link name="base_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rty2_description/meshes/base.stl"/>
+        </geometry>
+        <material name="rty2_blue"/>
+      </visual>
+      <!-- Caja que envuelve el chasis (medidas tomadas de la malla) -->
+      <collision>
+        <origin xyz="${body_center_x} 0 ${body_center_z}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${body_length} ${body_width} ${body_height}"/>
+        </geometry>
+      </collision>
+      <xacro:box_inertia mass="${mass}" x="${body_length}" y="${body_width}" z="${body_height}">
+        <origin xyz="${body_center_x} 0 ${body_center_z}" rpy="0 0 0"/>
+      </xacro:box_inertia>
+    </link>
+
+    <joint name="base_footprint_joint" type="fixed">
+      <parent link="base_footprint"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

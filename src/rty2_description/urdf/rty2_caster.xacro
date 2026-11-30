@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!-- Rueda loca delantera (llantas_2 del CAD).
+     Se modela como un link fijo con colision esferica sin friccion (ver rty2_gazebo),
+     que es la forma estable y comun de simular un caster en Gazebo. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rty2_caster" params="x z ball_radius ball_z mass">
+
+    <link name="caster_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rty2_description/meshes/caster.stl"/>
+        </geometry>
+        <material name="rty2_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${ball_z}" rpy="0 0 0"/>
+        <geometry>
+          <sphere radius="${ball_radius}"/>
+        </geometry>
+      </collision>
+      <xacro:sphere_inertia mass="${mass}" radius="${ball_radius}">
+        <origin xyz="0 0 ${ball_z}" rpy="0 0 0"/>
+      </xacro:sphere_inertia>
+    </link>
+
+    <joint name="caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="caster_link"/>
+      <origin xyz="${x} 0 ${z}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

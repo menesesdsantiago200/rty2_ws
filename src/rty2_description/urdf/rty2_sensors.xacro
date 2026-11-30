@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- Links y joints de los sensores (solo la parte fisica / TF).
+     Los plugins de Gazebo de cada sensor estan en rty2_gazebo/urdf/rty2_sensors.gazebo.xacro -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- LiDAR 2D (tipo RPLidar) -->
+  <xacro:macro name="rty2_lidar" params="name parent radius length mass *origin">
+    <link name="${name}_link">
+      <visual>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="rty2_dark"/>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertia mass="${mass}" radius="${radius}" length="${length}">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:cylinder_inertia>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Camara de profundidad (RGB-D). camera_link: X adelante.
+       camera_optical_link: convencion optica de ROS (Z adelante, X derecha, Y abajo). -->
+  <xacro:macro name="rty2_depth_camera" params="name parent size_x size_y size_z mass *origin">
+    <link name="${name}_link">
+      <visual>
+        <geometry><box size="${size_x} ${size_y} ${size_z}"/></geometry>
+        <material name="rty2_dark"/>
+      </visual>
+      <collision>
+        <geometry><box size="${size_x} ${size_y} ${size_z}"/></geometry>
+      </collision>
+      <xacro:box_inertia mass="${mass}" x="${size_x}" y="${size_y}" z="${size_z}">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:box_inertia>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+    <link name="${name}_optical_link"/>
+    <joint name="${name}_optical_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_optical_link"/>
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- IMU: frame interno sin geometria (igual que imu_link del Jackal) -->
+  <xacro:macro name="rty2_imu" params="parent *origin">
+    <link name="imu_link">
+      <xacro:dummy_inertia/>
+    </link>
+    <joint name="imu_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="imu_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- Macros de inercia para solidos simples (formulas estandar).
+     Se usan en todos los links para que Gazebo tenga masas e inercias coherentes. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Caja de dimensiones x, y, z -->
+  <xacro:macro name="box_inertia" params="mass x y z *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (y*y + z*z) / 12.0}" ixy="0" ixz="0"
+               iyy="${mass * (x*x + z*z) / 12.0}" iyz="0"
+               izz="${mass * (x*x + y*y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Cilindro con eje a lo largo de Z (rotarlo con el origin si hace falta) -->
+  <xacro:macro name="cylinder_inertia" params="mass radius length *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (3*radius*radius + length*length) / 12.0}" ixy="0" ixz="0"
+               iyy="${mass * (3*radius*radius + length*length) / 12.0}" iyz="0"
+               izz="${mass * radius * radius / 2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Esfera solida -->
+  <xacro:macro name="sphere_inertia" params="mass radius *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${2.0 * mass * radius * radius / 5.0}" ixy="0" ixz="0"
+               iyy="${2.0 * mass * radius * radius / 5.0}" iyz="0"
+               izz="${2.0 * mass * radius * radius / 5.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Inercia minima para frames sin cuerpo (IMU), como en el Jackal -->
+  <xacro:macro name="dummy_inertia">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-09" ixy="0" ixz="0" iyy="1e-09" iyz="0" izz="1e-09"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>

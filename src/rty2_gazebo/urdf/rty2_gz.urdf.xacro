@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- Robot completo para simulacion:
+       1. Descripcion (links, joints, mallas)       -> rty2_description
+       2. Sensores, friccion y colores en Gazebo   -> este paquete
+       3. ros2_control + diff_drive_controller     -> rty2_control -->
+<robot name="rty2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="use_mock_hardware" default="false"/>
+
+  <xacro:include filename="$(find rty2_description)/urdf/rty2.urdf.xacro"/>
+  <xacro:include filename="$(find rty2_gazebo)/urdf/rty2_sensors.gazebo.xacro"/>
+  <xacro:include filename="$(find rty2_control)/urdf/rty2_ros2_control.xacro"/>
+
+  <xacro:rty2_ros2_control use_mock_hardware="$(arg use_mock_hardware)"/>
+
+</robot>

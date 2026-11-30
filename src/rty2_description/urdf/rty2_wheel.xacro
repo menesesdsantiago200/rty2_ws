@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- Rueda motriz trasera. Se llama dos veces: side=left (reflect=1) y side=right (reflect=-1). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rty2_wheel" params="side reflect radius width mass offset_y">
+
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://rty2_description/meshes/wheel_${side}.stl"/>
+        </geometry>
+        <material name="rty2_black"/>
+      </visual>
+      <!-- El cilindro de URDF apunta en Z: lo giramos 90 grados para que su eje quede en Y -->
+      <collision>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${width}"/>
+        </geometry>
+      </collision>
+      <xacro:cylinder_inertia mass="${mass}" radius="${radius}" length="${width}">
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+      </xacro:cylinder_inertia>
+    </link>
+
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="0 ${reflect * offset_y} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="10" velocity="20"/>
+      <dynamics damping="0.01" friction="0.0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

@@ -1,0 +1,11 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+frames*.pdf
+frames*.gv
+
+# gz_ros2_control se clona aparte (ver README, paso 3)
+src/gz_ros2_control/
+DEMO_VIDEO.txt

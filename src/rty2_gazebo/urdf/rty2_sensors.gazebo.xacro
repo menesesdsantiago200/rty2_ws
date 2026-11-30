@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<!-- Plugins de Gazebo Harmonic para los sensores del RTY2, friccion de las ruedas y colores
+     (mismo formato que p3dx_gz.urdf.xacro de la clase).
+     Los links de cada sensor estan en rty2_description/urdf/rty2_sensors.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================ LiDAR 2D ============================ -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <topic>scan</topic>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================== Camara de profundidad (RGB-D) ===================== -->
+  <!-- Publica en Gazebo: camera/image, camera/depth_image, camera/points, camera/camera_info -->
+  <gazebo reference="camera_link">
+    <sensor name="depth_camera" type="rgbd_camera">
+      <gz_frame_id>camera_optical_link</gz_frame_id>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>15</update_rate>
+      <topic>camera</topic>
+      <camera>
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>10.0</far>
+        </clip>
+        <depth_camera>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+        </depth_camera>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- =============================== IMU =============================== -->
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <gz_frame_id>imu_link</gz_frame_id>
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu/data</topic>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>2e-4</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>1.7e-2</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================== Friccion de las ruedas ===================== -->
+  <!-- Ruedas motrices con buen agarre -->
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <!-- Rueda loca: casi sin friccion para que se deslice en cualquier direccion -->
+  <!-- preserveFixedJoint: evita que el caster se fusione con base_link al convertir a SDF,
+       asi la friccion de abajo se aplica seguro a su esfera -->
+  <gazebo reference="caster_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="caster_link">
+    <mu1>0.001</mu1>
+    <mu2>0.001</mu2>
+  </gazebo>
+
+  <!-- ======================== Colores en Gazebo ======================== -->
+  <xacro:macro name="gz_color" params="link r g b">
+    <gazebo reference="${link}">
+      <visual>
+        <material>
+          <ambient>${r} ${g} ${b} 1</ambient>
+          <diffuse>${r} ${g} ${b} 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+    </gazebo>
+  </xacro:macro>
+  <xacro:gz_color link="base_link"        r="0.10" g="0.35" b="0.75"/>
+  <xacro:gz_color link="left_wheel_link"  r="0.08" g="0.08" b="0.08"/>
+  <xacro:gz_color link="right_wheel_link" r="0.08" g="0.08" b="0.08"/>
+  <xacro:gz_color link="caster_link"      r="0.60" g="0.60" b="0.60"/>
+  <xacro:gz_color link="lidar_link"       r="0.20" g="0.20" b="0.20"/>
+  <xacro:gz_color link="camera_link"      r="0.20" g="0.20" b="0.20"/>
+
+</robot>

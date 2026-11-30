@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- ros2_control del RTY2 (basado en el ejemplo P3DX del modulo 9),
+     adaptado a ROS 2 Humble + Gazebo Harmonic
+     (gz_ros2_control rama humble compilado con GZ_VERSION=harmonic).
+     Solo las dos ruedas traseras son articulaciones controladas:
+     se COMANDA velocidad y se LEE posicion + velocidad.
+     La rueda loca es fija, asi que no entra en este bloque. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rty2_wheel_interface" params="joint">
+    <joint name="${joint}">
+      <command_interface name="velocity">
+        <param name="min">-15</param>
+        <param name="max">15</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="rty2_ros2_control" params="use_mock_hardware:=false">
+    <ros2_control name="RTY2System" type="system">
+      <hardware>
+        <xacro:if value="${use_mock_hardware}">
+          <plugin>mock_components/GenericSystem</plugin>
+          <param name="calculate_dynamics">true</param>
+        </xacro:if>
+        <xacro:unless value="${use_mock_hardware}">
+          <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </xacro:unless>
+      </hardware>
+      <xacro:rty2_wheel_interface joint="left_wheel_joint"/>
+      <xacro:rty2_wheel_interface joint="right_wheel_joint"/>
+    </ros2_control>
+
+    <!-- Plugin que corre el controller_manager DENTRO de Gazebo -->
+    <xacro:unless value="${use_mock_hardware}">
+      <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>$(find rty2_control)/config/rty2_controllers.yaml</parameters>
+          <!-- Humble: el diff_drive_controller escucha Twist en ~/cmd_vel_unstamped.
+               Lo remapeamos a /cmd_vel y /odom, los mismos topicos que usa la clase,
+               asi teleop y Nav2 funcionan sin cambiar nada. -->
+          <ros>
+            <remapping>/diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+            <remapping>/diff_drive_controller/odom:=/odom</remapping>
+          </ros>
+        </plugin>
+      </gazebo>
+    </xacro:unless>
+  </xacro:macro>
+
+</robot>

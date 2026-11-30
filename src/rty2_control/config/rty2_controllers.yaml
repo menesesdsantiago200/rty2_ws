@@ -1,0 +1,52 @@
+# =============================================================================
+# Controladores del RTY2 (ros2_control)
+# Los valores de cinematica DEBEN coincidir con rty2_description/urdf/rty2.urdf.xacro
+# =============================================================================
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+
+diff_drive_controller:
+  ros__parameters:
+    # --- Cinematica -----------------------------------------------------------
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    wheel_separation: 0.21        # 2 x wheel_offset_y (0.105)
+    wheel_radius: 0.0658          # radio de la llanta trasera (CAD)
+
+    # --- Odometria --------------------------------------------------------------
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    enable_odom_tf: true          # publica odom -> base_footprint en /tf
+    publish_rate: 50.0
+    open_loop: false
+    position_feedback: false
+    pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+
+    # --- Comando ----------------------------------------------------------------
+    # Humble: use_stamped_vel=false -> escucha geometry_msgs/Twist en ~/cmd_vel_unstamped
+    # (remapeado a /cmd_vel en rty2_ros2_control.xacro). La odometria sale en /odom.
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.5          # se detiene si no llegan comandos
+
+    # --- Limites ----------------------------------------------------------------
+    linear.x.has_velocity_limits: true
+    linear.x.has_acceleration_limits: true
+    linear.x.max_velocity: 0.5
+    linear.x.min_velocity: -0.5
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+    angular.z.has_velocity_limits: true
+    angular.z.has_acceleration_limits: true
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+    angular.z.max_acceleration: 3.0
+    angular.z.min_acceleration: -3.0
